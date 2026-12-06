@@ -23,7 +23,27 @@
 </form>
 @if (Model.Routes.Count == 0) { <p class="empty">По этим параметрам маршрутов нет.</p> }
 <div class="cards">
-    @foreach (var route in Model.Routes) { <partial name="_RouteCard" model="route" /> }
+    @foreach (var route in Model.Routes)
+    {
+        <div class="catalog-item">
+            <partial name="_RouteCard" model="route" />
+            @if (Model.Editable.Contains(route.Id) || Model.Deletable.Contains(route.Id))
+            {
+                <div class="actions catalog-actions">
+                    @if (Model.Editable.Contains(route.Id))
+                    {
+                        <a class="button button-small button-outline" asp-page="./Edit" asp-route-id="@route.Id">Редактировать</a>
+                    }
+                    @if (Model.Deletable.Contains(route.Id))
+                    {
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@route.Id" data-confirm="Удалить маршрут, поездки и обсуждения?">
+                            <button class="button button-small button-danger" type="submit">Удалить</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
 </div>
 @if (Model.Filter.Page > 1 || Model.HasNext)
 {

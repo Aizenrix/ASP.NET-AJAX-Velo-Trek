@@ -200,3 +200,6 @@ small { color: var(--muted); }
     .listing li { flex-wrap: wrap; }
     .header-row .button { min-height: 34px; }
 }
+.catalog-item { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.catalog-actions { gap: 6px; }
+.account-menu summary { max-width: 20ch; overflow: hidden; text-overflow: ellipsis; }

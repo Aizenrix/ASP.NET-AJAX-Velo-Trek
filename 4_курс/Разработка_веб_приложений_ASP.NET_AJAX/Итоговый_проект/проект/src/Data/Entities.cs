@@ -15,6 +15,12 @@ public sealed class AppUser : IdentityUser
     public string? City { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public bool IsBlocked { get; set; }
+    public List<CycleRoute> Routes { get; set; } = [];
+    public List<Ride> OrganizedRides { get; set; } = [];
+    public List<Participation> Participations { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
+    public List<RouteLike> Likes { get; set; } = [];
+    public List<Notification> Notifications { get; set; } = [];
 }
 
 public sealed class CycleRoute
@@ -55,6 +61,8 @@ public sealed class Ride
     public RideStatus Status { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public List<Participation> Participants { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
+    public List<Notification> Notifications { get; set; } = [];
 }
 
 public sealed class Participation

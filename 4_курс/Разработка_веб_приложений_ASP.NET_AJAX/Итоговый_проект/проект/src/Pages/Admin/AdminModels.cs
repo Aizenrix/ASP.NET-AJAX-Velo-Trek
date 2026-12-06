@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -8,6 +9,7 @@ using VeloTracker.Hubs;
 
 namespace VeloTracker.Pages.Admin;
 
+[Authorize(Roles = "Admin")]
 public sealed class IndexModel(AppDb db) : PageModel
 {
     public int Users { get; private set; }
@@ -26,6 +28,7 @@ public sealed class IndexModel(AppDb db) : PageModel
     }
 }
 
+[Authorize(Roles = "Admin")]
 public sealed class UsersModel(UserManager<AppUser> users, HubConnections connections, AppDb db) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string? Search { get; set; }
@@ -64,6 +67,7 @@ public sealed class UsersModel(UserManager<AppUser> users, HubConnections connec
     }
 }
 
+[Authorize(Roles = "Admin")]
 public sealed class RoutesModel(AppDb db, RouteService routes) : PageModel
 {
     public List<CycleRoute> Items { get; private set; } = [];
@@ -79,6 +83,7 @@ public sealed class RoutesModel(AppDb db, RouteService routes) : PageModel
     }
 }
 
+[Authorize(Roles = "Admin")]
 public sealed class CommentsModel(Queries queries, SocialService social) : PageModel
 {
     public List<Comment> Items { get; private set; } = [];
@@ -94,6 +99,7 @@ public sealed class CommentsModel(Queries queries, SocialService social) : PageM
     }
 }
 
+[Authorize(Roles = "Admin")]
 public sealed class RidesModel(AppDb db) : PageModel
 {
     public List<Ride> Items { get; private set; } = [];

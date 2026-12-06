@@ -1,8 +1,14 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Microsoft.AspNetCore.Identity.UserManager<AppUser> Accounts
+@{
+    var account = await Accounts.GetUserAsync(User);
+}
 <!doctype html>
 <html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(ViewContext.HttpContext).RequestToken">
     <meta name="color-scheme" content="light">
     <title>@ViewData["Title"] · ВелоТрекер</title>
     <link rel="stylesheet" href="/css/site.css" asp-append-version="true">
@@ -27,7 +33,7 @@
                 {
                     <a class="notice-link" asp-page="/Notifications">Уведомления <span class="pill" data-notice-indicator hidden>новые</span></a>
                     <details class="account-menu">
-                        <summary>Мой кабинет</summary>
+                        <summary>@account?.FullName</summary>
                         <div class="account-panel">
                             <a asp-page="/Account/Profile">Профиль</a>
                             <a asp-page="/Routes/MyRoutes">Мои маршруты</a>
@@ -37,16 +43,16 @@
                             {
                                 <a asp-page="/Admin/Index">Администрирование</a>
                             }
-                            <form method="post" asp-page="/Account/Logout">
-                                <button class="text-button" type="submit">Выйти</button>
-                            </form>
                         </div>
                     </details>
+                    <form method="post" asp-page="/Account/Logout">
+                        <button class="text-button" type="submit">Выйти</button>
+                    </form>
                 }
                 else
                 {
                     <a asp-page="/Account/Login">Войти</a>
-                    <a class="button button-small" asp-page="/Account/Register">Регистрация</a>
+                    <a class="button button-small" asp-page="/Account/Register">Зарегистрироваться</a>
                 }
             </div>
         </div>
@@ -58,7 +64,6 @@
         }
         @RenderBody()
     </main>
-    <div hidden id="csrf">@Html.AntiForgeryToken()</div>
     <aside class="toasts" aria-label="Сообщения" id="toasts" aria-live="polite"></aside>
     <p class="connection-banner" id="connection-banner" role="status" hidden></p>
     <footer class="site-footer">

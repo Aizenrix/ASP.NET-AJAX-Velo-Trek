@@ -11,7 +11,7 @@
     {
         <div class="actions">
             <a class="button button-outline" asp-page="./Edit" asp-route-id="@route.Id">Редактировать</a>
-            <form method="post" asp-page-handler="Delete" asp-route-id="@route.Id" data-confirm="Удалить маршрут? Его активные поездки будут отменены.">
+            <form method="post" asp-page-handler="Delete" asp-route-id="@route.Id" data-confirm="Удалить маршрут, поездки и обсуждения? Участники получат уведомление.">
                 <button class="button button-danger" type="submit">Удалить</button>
             </form>
         </div>

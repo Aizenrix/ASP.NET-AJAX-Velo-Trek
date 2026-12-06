@@ -53,6 +53,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "VeloTracker.Session";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        if (context.Request.Path.StartsWithSegments("/web")) return Task.CompletedTask;
+        context.Response.ContentType = "text/plain; charset=utf-8";
+        return context.Response.WriteAsync("У вашего аккаунта нет прав на эту страницу.");
+    };
     options.Events.OnValidatePrincipal = async context =>
     {
         await SecurityStampValidator.ValidatePrincipalAsync(context);
@@ -78,6 +85,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var keyText = builder.Configuration["Jwt:SigningKey"];
+if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Seed:Demo"))
+    keyText ??= builder.Configuration["Jwt:DemoSigningKey"];
 var keyBytes = string.IsNullOrEmpty(keyText) ? RandomNumberGenerator.GetBytes(32) : Encoding.UTF8.GetBytes(keyText);
 if (keyBytes.Length < 32) throw new InvalidOperationException("Jwt:SigningKey must be at least 32 bytes.");
 var jwt = new JwtSettings(new SymmetricSecurityKey(keyBytes));
@@ -117,8 +126,8 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
 builder.Services.AddAuthorization(Access.Register);
 builder.Services.AddSingleton<IAuthorizationHandler, ResourceHandler>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
-builder.Services.AddRazorPages(options => options.Conventions.AuthorizeFolder("/Admin", "AdminPages"));
-builder.Services.AddAuthorization(options => options.AddPolicy("AdminPages", policy => policy.RequireRole("Admin")));
+builder.Services.AddRazorPages(options =>
+    options.Conventions.ConfigureFilter(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddWebEncoders(options => options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic));
 builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSignalR().AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

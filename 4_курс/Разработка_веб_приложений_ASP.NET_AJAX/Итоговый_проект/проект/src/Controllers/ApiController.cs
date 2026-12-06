@@ -42,7 +42,7 @@ public sealed class RoutesV1Controller(Queries queries, RouteService routes) : C
     [HttpGet]
     public async Task<ActionResult<List<RouteListItemDto>>> List([FromQuery] RouteFilter filter)
     {
-        var items = await queries.FilterRoutes(filter).Take(Queries.PageSize).ToListAsync();
+        var items = await queries.FilterRoutes(filter, queries.ApiRoutes(User)).Take(Queries.PageSize).ToListAsync();
         return items.Select(Queries.ListItem).ToList();
     }
 
@@ -50,7 +50,8 @@ public sealed class RoutesV1Controller(Queries queries, RouteService routes) : C
     public async Task<ActionResult<RouteDetailsDto>> Details(int id)
     {
         var route = await queries.FindRoute(id);
-        if (route is null || !User.CanSee(route)) return NotFound();
+        if (route is null) return NotFound();
+        if (!User.IsAdmin() && route.AuthorId != User.UserId()) return Forbid();
         return Queries.RouteDetails(route);
     }
 
@@ -79,7 +80,7 @@ public sealed class RoutesV2Controller(Queries queries, RouteService routes) : C
     [HttpGet]
     public async Task<ActionResult<List<RouteV2DetailsDto>>> List([FromQuery] RouteFilter filter)
     {
-        var items = await queries.FilterRoutes(filter).Include(x => x.Author).Take(Queries.PageSize).ToListAsync();
+        var items = await queries.FilterRoutes(filter, queries.ApiRoutes(User)).Include(x => x.Author).Take(Queries.PageSize).ToListAsync();
         var result = new List<RouteV2DetailsDto>();
         foreach (var route in items) result.Add(await queries.V2(route));
         return result;
@@ -89,7 +90,8 @@ public sealed class RoutesV2Controller(Queries queries, RouteService routes) : C
     public async Task<ActionResult<RouteV2DetailsDto>> Details(int id)
     {
         var route = await queries.FindRoute(id);
-        if (route is null || !User.CanSee(route)) return NotFound();
+        if (route is null) return NotFound();
+        if (!User.IsAdmin() && route.AuthorId != User.UserId()) return Forbid();
         return await queries.V2(route);
     }
 
@@ -118,15 +120,15 @@ public sealed class RidesController(Queries queries, RideService rides) : Contro
     [HttpGet]
     public async Task<ActionResult<List<RideDetailsDto>>> List()
     {
-        var items = await Queries.RideGraph(queries.PublicRides).OrderBy(x => x.StartAt).ToListAsync();
+        var items = await Queries.RideGraph(queries.ApiRides(User)).OrderBy(x => x.StartAt).ToListAsync();
         return items.Select(Queries.RideDetails).ToList();
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<RideDetailsDto>> Details(int id)
     {
-        var ride = await queries.FindRide(id);
-        if (ride is null || !User.CanSee(ride)) return NotFound();
+        var ride = await Queries.RideGraph(queries.ApiRides(User)).FirstOrDefaultAsync(x => x.Id == id);
+        if (ride is null) return NotFound();
         return Queries.RideDetails(ride);
     }
 

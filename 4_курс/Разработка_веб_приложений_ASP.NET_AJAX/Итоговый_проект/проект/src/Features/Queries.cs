@@ -14,9 +14,16 @@ public sealed class Queries(AppDb db)
     public IQueryable<Ride> PublicRides => db.Rides.Where(x => x.Route.IsPublished && !x.Route.IsModerated && !x.Route.IsDeleted);
     public IQueryable<Comment> VisibleComments => db.Comments.Where(x => !x.IsDeleted && x.ModerationStatus == ModerationStatus.Visible);
 
-    public IQueryable<CycleRoute> FilterRoutes(RouteFilter filter)
+    public IQueryable<CycleRoute> ApiRoutes(ClaimsPrincipal user) => db.Routes.Where(x =>
+        !x.IsDeleted && (user.IsAdmin() || x.AuthorId == user.UserId()));
+
+    public IQueryable<Ride> ApiRides(ClaimsPrincipal user) => db.Rides.Where(x => user.IsAdmin() ||
+        x.OrganizerId == user.UserId() || x.Participants.Any(p =>
+            p.UserId == user.UserId() && p.Status != ParticipationStatus.Cancelled));
+
+    public IQueryable<CycleRoute> FilterRoutes(RouteFilter filter, IQueryable<CycleRoute>? source = null)
     {
-        var routes = PublicRoutes;
+        var routes = source ?? PublicRoutes;
         if (filter.Difficulty is { } difficulty) routes = routes.Where(x => x.Difficulty == difficulty);
         if (filter.MinKm is { } min) routes = routes.Where(x => x.DistanceKm >= min);
         if (filter.MaxKm is { } max) routes = routes.Where(x => x.DistanceKm <= max);

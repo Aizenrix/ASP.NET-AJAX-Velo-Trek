@@ -2,7 +2,7 @@
 
 const userId = document.body.dataset.userId;
 const isAdmin = document.body.dataset.admin === "true";
-const token = document.querySelector("#csrf input")?.value;
+const token = document.querySelector('meta[name="csrf-token"]')?.content;
 const rideStatusNames = { Planned: "Запланирована", Started: "В пути", Completed: "Завершена", Cancelled: "Отменена" };
 const participationNames = { Confirmed: "Записан", Cancelled: "Отменил участие", Attended: "Участвовал", NoShow: "Не пришёл" };
 const dateFormat = new Intl.DateTimeFormat("ru-RU", {
@@ -284,6 +284,13 @@ function startLive() {
     for (const name of ["ParticipantJoined", "ParticipantLeft", "SpotsUpdated", "RideStatusChanged"]) {
         connection.on(name, scheduleRideRefresh);
     }
+    connection.on("RideRemoved", event => {
+        if (event.rideId !== rideId) return;
+        const status = ride.querySelector("[data-ride-status]");
+        status.textContent = "Поездка удалена";
+        for (const button of ride.querySelectorAll("[data-ride-join], [data-ride-leave]")) button.hidden = true;
+        toast("Поездка удалена вместе с маршрутом.");
+    });
     connection.on("NewComment", event => {
         if (routeId === event.routeId && rideId === event.rideId) ignoreFailure(loadComments(null, true));
     });

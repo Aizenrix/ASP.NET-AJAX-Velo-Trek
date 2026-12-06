@@ -9,11 +9,13 @@ using VeloTracker.Security;
 
 namespace VeloTracker.Pages.Routes;
 
-public sealed class IndexModel(Queries queries) : PageModel
+public sealed class IndexModel(Queries queries, RouteService routes, IAuthorizationService authorization) : PageModel
 {
-    [BindProperty(SupportsGet = true)] public RouteFilter Filter { get; set; } = new();
+    [BindProperty(Name = "Filter", SupportsGet = true)] public RouteFilter Filter { get; set; } = new();
     public List<CycleRoute> Routes { get; private set; } = [];
     public bool HasNext { get; private set; }
+    public HashSet<int> Editable { get; } = [];
+    public HashSet<int> Deletable { get; } = [];
 
     public async Task OnGetAsync()
     {
@@ -21,6 +23,21 @@ public sealed class IndexModel(Queries queries) : PageModel
         var items = await queries.FilterRoutes(Filter).ToListAsync();
         HasNext = items.Count > Queries.PageSize;
         Routes = items.Take(Queries.PageSize).ToList();
+        if (User.Identity?.IsAuthenticated != true) return;
+        foreach (var route in Routes)
+        {
+            if ((await authorization.AuthorizeAsync(User, route, Access.EditRoute)).Succeeded) Editable.Add(route.Id);
+            if ((await authorization.AuthorizeAsync(User, route, Access.DeleteRoute)).Succeeded) Deletable.Add(route.Id);
+        }
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    {
+        if (User.Identity?.IsAuthenticated != true) return Challenge();
+        try { await routes.Delete(id, User); }
+        catch (DomainException ex) when (ex.Status == 403) { return Forbid(); }
+        TempData["Message"] = "Маршрут удалён.";
+        return RedirectToPage();
     }
 }
 

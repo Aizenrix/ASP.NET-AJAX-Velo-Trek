@@ -16,7 +16,7 @@ public sealed class DomainException(int status, string message) : Exception(mess
     public static DomainException Invalid(string message) => new(400, message);
 }
 
-public sealed class RouteService(AppDb db, Queries queries, RideService rides, IAuthorizationService authorization)
+public sealed class RouteService(AppDb db, Queries queries, RideService rides, IAuthorizationService authorization, LiveEvents live)
 {
     public async Task<CycleRoute> Create(CreateRouteDto input, ClaimsPrincipal user)
     {
@@ -47,15 +47,23 @@ public sealed class RouteService(AppDb db, Queries queries, RideService rides, I
         await using var tx = await db.Database.BeginTransactionAsync();
         var route = await queries.FindRoute(id) ?? throw DomainException.Missing();
         await Require(user, route, Access.DeleteRoute);
-        route.IsDeleted = true;
-        route.IsPublished = false;
-        route.UpdatedAt = DateTime.UtcNow;
-        var comments = await db.Comments.Where(x => x.RouteId == id && !x.IsDeleted).ToListAsync();
-        foreach (var comment in comments) comment.IsDeleted = true;
-        var cancellations = await CancelRides(id);
+        var active = await Queries.RideGraph(ActiveRides(id)).ToListAsync();
+        var notices = new List<Notification>();
+        foreach (var ride in active)
+        {
+            var changes = rides.NotifyParticipants(ride, "RideCancelled",
+                $"Поездка «{ride.Title}» отменена: маршрут удалён.", includeOrganizer: true);
+            foreach (var notice in changes) notice.RideId = null;
+            notices.AddRange(changes);
+        }
+        // Persist the messages without a ride reference before deleting the trip graph.
+        await db.SaveChangesAsync();
+        db.Routes.Remove(route);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        await Broadcast(cancellations);
+        foreach (var ride in active)
+            await live.Group(RideHub.RideGroup(ride.Id), "RideRemoved", new { rideId = ride.Id });
+        foreach (var notice in notices) await live.Notice(notice);
     }
 
     public async Task Moderate(int id, bool hide, ClaimsPrincipal user)

@@ -90,13 +90,12 @@ public static class Seed
             db.Rides.Add(ride);
             db.Comments.Add(new Comment { Route = route, Author = second, Text = "Хороший маршрут, спасибо!", Rating = 5 });
             db.Likes.Add(new RouteLike { Route = route, User = second });
-            if (index < 2)
-                db.Participations.Add(new Participation { Ride = ride, User = second });
+            db.Participations.Add(new Participation { Ride = ride, User = second });
             if (index == 1)
                 db.Participations.Add(new Participation { Ride = ride, User = user });
-            if (index == 0)
-                db.Notifications.Add(new Notification { User = second, Ride = ride, Type = "ParticipantJoined",
-                    Message = "Вы записались на поездку «Вдоль Яузы»." });
+            var recipient = index == 0 ? second : organizer;
+            db.Notifications.Add(new Notification { User = recipient, Ride = ride, Type = "ParticipantJoined",
+                Message = index == 0 ? "Вы записались на поездку «Вдоль Яузы»." : $"Аня Волкова записалась на поездку «{ride.Title}»." });
         }
         await db.SaveChangesAsync();
     }

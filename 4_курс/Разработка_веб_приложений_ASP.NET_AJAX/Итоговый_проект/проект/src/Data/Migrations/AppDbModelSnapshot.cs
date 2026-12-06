@@ -525,15 +525,15 @@ namespace VeloTracker.Data.Migrations
             modelBuilder.Entity("VeloTracker.Data.Comment", b =>
                 {
                     b.HasOne("VeloTracker.Data.AppUser", "Author")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VeloTracker.Data.Ride", "Ride")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("RideId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("VeloTracker.Data.CycleRoute", "Route")
                         .WithMany("Comments")
@@ -551,7 +551,7 @@ namespace VeloTracker.Data.Migrations
             modelBuilder.Entity("VeloTracker.Data.CycleRoute", b =>
                 {
                     b.HasOne("VeloTracker.Data.AppUser", "Author")
-                        .WithMany()
+                        .WithMany("Routes")
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -562,13 +562,14 @@ namespace VeloTracker.Data.Migrations
             modelBuilder.Entity("VeloTracker.Data.Notification", b =>
                 {
                     b.HasOne("VeloTracker.Data.Ride", "Ride")
-                        .WithMany()
-                        .HasForeignKey("RideId");
+                        .WithMany("Notifications")
+                        .HasForeignKey("RideId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("VeloTracker.Data.AppUser", "User")
-                        .WithMany()
+                        .WithMany("Notifications")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Ride");
@@ -585,9 +586,9 @@ namespace VeloTracker.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("VeloTracker.Data.AppUser", "User")
-                        .WithMany()
+                        .WithMany("Participations")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Ride");
@@ -598,7 +599,7 @@ namespace VeloTracker.Data.Migrations
             modelBuilder.Entity("VeloTracker.Data.Ride", b =>
                 {
                     b.HasOne("VeloTracker.Data.AppUser", "Organizer")
-                        .WithMany()
+                        .WithMany("OrganizedRides")
                         .HasForeignKey("OrganizerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -606,7 +607,7 @@ namespace VeloTracker.Data.Migrations
                     b.HasOne("VeloTracker.Data.CycleRoute", "Route")
                         .WithMany("Rides")
                         .HasForeignKey("RouteId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Organizer");
@@ -623,14 +624,29 @@ namespace VeloTracker.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("VeloTracker.Data.AppUser", "User")
-                        .WithMany()
+                        .WithMany("Likes")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Route");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("VeloTracker.Data.AppUser", b =>
+                {
+                    b.Navigation("Comments");
+
+                    b.Navigation("Likes");
+
+                    b.Navigation("Notifications");
+
+                    b.Navigation("OrganizedRides");
+
+                    b.Navigation("Participations");
+
+                    b.Navigation("Routes");
                 });
 
             modelBuilder.Entity("VeloTracker.Data.CycleRoute", b =>
@@ -644,6 +660,10 @@ namespace VeloTracker.Data.Migrations
 
             modelBuilder.Entity("VeloTracker.Data.Ride", b =>
                 {
+                    b.Navigation("Comments");
+
+                    b.Navigation("Notifications");
+
                     b.Navigation("Participants");
                 });
 #pragma warning restore 612, 618

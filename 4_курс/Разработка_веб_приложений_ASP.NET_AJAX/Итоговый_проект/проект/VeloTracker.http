@@ -1,0 +1,105 @@
+# Запустите сайт на http://localhost:5080 и выполняйте запросы сверху вниз.
+# Именованные ответы работают в расширении REST Client для VS Code.
+# В другом HTTP-клиенте подставьте поля token и id из предыдущих ответов.
+@base = http://localhost:5080
+@rideId = 1
+
+### JWT обычного пользователя
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email":"user@velo.test","password":"VeloDemo2026"}
+
+### JWT администратора
+# @name adminLogin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email":"admin@velo.test","password":"VeloAdmin2026"}
+
+### v1 — создать свой маршрут, ожидается 201 и Location
+# @name createV1
+POST {{base}}/api/v1/routes
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"title":"Утро у реки","description":"Демонстрационный маршрут","startPoint":"Парк","endPoint":"Набережная","distanceKm":16.4,"difficulty":"Easy","surfaceType":"Asphalt","isPublished":true}
+
+### v1 — список собственных маршрутов
+GET {{base}}/api/v1/routes?difficulty=Easy&minKm=10&maxKm=35
+Authorization: Bearer {{login.response.body.$.token}}
+
+### v1 — детали по ID
+GET {{base}}/api/v1/routes/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### v1 — изменить маршрут
+PUT {{base}}/api/v1/routes/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"title":"Утро у реки — короткий круг","description":"Обновлённое описание","startPoint":"Парк","endPoint":"Набережная","distanceKm":14.4,"difficulty":"Easy","surfaceType":"Asphalt","isPublished":true}
+
+### v2 — список со статистикой под администратором
+GET {{base}}/api/v2/routes
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+### v2 — автор, отзывы, оценки и статистика
+GET {{base}}/api/v2/routes/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### v2 — создать второй маршрут
+# @name createV2
+POST {{base}}/api/v2/routes
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"title":"Лесное кольцо","description":"Демонстрационный маршрут","startPoint":"Станция","endPoint":"Парк","distanceKm":22,"difficulty":"Medium","surfaceType":"Gravel","isPublished":true}
+
+### v2 — изменить второй маршрут
+PUT {{base}}/api/v2/routes/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{"title":"Лесное кольцо — новый финиш","description":"Обновлённое описание","startPoint":"Станция","endPoint":"Пруд","distanceKm":23,"difficulty":"Medium","surfaceType":"Mixed","isPublished":true}
+
+### Записаться на демонстрационную поездку
+POST {{base}}/api/v1/rides/{{rideId}}/join
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Список своих поездок и записей
+GET {{base}}/api/v1/rides
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Поездка по ID после записи
+GET {{base}}/api/v1/rides/{{rideId}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Личные уведомления
+# @name listNotices
+GET {{base}}/api/v1/notifications
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Отметить последнее уведомление прочитанным
+PUT {{base}}/api/v1/notifications/{{listNotices.response.body.$[0].id}}/read
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Отменить запись на поездку
+POST {{base}}/api/v1/rides/{{rideId}}/leave
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Чужой маршрут под обычным пользователем — 403
+GET {{base}}/api/v1/routes/1
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Запрос без токена — 401
+GET {{base}}/api/v1/routes
+
+### v2 — удалить демонстрационный маршрут
+DELETE {{base}}/api/v2/routes/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### v1 — удалить свой маршрут
+DELETE {{base}}/api/v1/routes/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}

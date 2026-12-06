@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/App_Data/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+.vs/
+**/__pycache__/
+**/node_modules/

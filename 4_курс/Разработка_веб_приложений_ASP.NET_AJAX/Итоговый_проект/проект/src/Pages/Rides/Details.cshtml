@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model VeloTracker.Pages.Rides.DetailsModel
+@{
+    var ride = Model.RideItem;
+    var state = Model.State;
+    ViewData["Title"] = ride.Title;
+    var canSignUp = User.Identity?.IsAuthenticated == true && Model.RegistrationOpen;
+}
+<a class="back-link" asp-page="./Index">← Поездки</a>
+<div id="ride-state" data-ride-id="@ride.Id">
+    <div class="page-heading split">
+        <div><h1 data-ride-title>@ride.Title</h1><p>Организатор · @ride.Organizer.FullName</p></div>
+        @if (Model.CanEdit)
+        {
+            <a class="button button-outline" asp-page="./Edit" asp-route-id="@ride.Id">Управлять поездкой</a>
+        }
+    </div>
+    <div class="detail-grid">
+        <section class="panel prose">
+            <h2>О поездке</h2>
+            <p class="preserve-lines" data-ride-description>@ride.Description</p>
+            @if (User.CanSee(ride.Route))
+            {
+                <p>Маршрут · <a asp-page="/Routes/Details" asp-route-id="@ride.RouteId">@ride.Route.Title</a></p>
+            }
+        </section>
+        <aside class="panel">
+            <dl class="facts">
+                <div><dt>Статус</dt><dd><span class="pill" data-ride-status>@DisplayText.RideStatusName(ride.Status)</span></dd></div>
+                <div><dt>Дата и время</dt><dd data-ride-date>@DisplayText.Date(ride.StartAt)</dd></div>
+                <div><dt>Место встречи</dt><dd data-ride-meeting>@ride.MeetingPoint</dd></div>
+                <div><dt>Свободные места</dt><dd><strong data-ride-spots aria-live="polite">@state.Spots</strong> из <span data-ride-capacity>@ride.MaxParticipants</span></dd></div>
+            </dl>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button class="button" type="button" data-ride-join hidden="@(!canSignUp || Model.IsJoined)" disabled="@(state.Spots == 0)">Записаться</button>
+                <button class="button button-outline" type="button" data-ride-leave hidden="@(!canSignUp || !Model.IsJoined)">Отменить участие</button>
+            }
+            else if (Model.RegistrationOpen)
+            {
+                <a class="button" asp-page="/Account/Login" asp-route-returnUrl="@ViewContext.HttpContext.Request.Path">Войти и записаться</a>
+            }
+        </aside>
+    </div>
+    <section class="panel participant-panel">
+        <h2>Участники <span class="pill" data-ride-count>@state.Participants.Count</span></h2>
+        <p class="muted" data-ride-empty hidden="@(state.Participants.Count != 0)">Пока никто не записался.</p>
+        <ul class="participant-list" data-ride-participants>
+            @foreach (var participant in state.Participants)
+            {
+                <li><span>@participant.FullName</span><small>@DisplayText.ParticipationName(participant.Status)</small></li>
+            }
+        </ul>
+        @if (Model.CanMarkAttendance && state.Participants.Count > 0)
+        {
+            <details class="attendance">
+                <summary>Отметить явку</summary>
+                @foreach (var participant in state.Participants)
+                {
+                    <form class="attendance-form" method="post" asp-page-handler="Attendance" asp-route-id="@ride.Id">
+                        <input type="hidden" name="participantId" value="@participant.UserId">
+                        <span>@participant.FullName</span>
+                        <button class="button button-small button-outline" name="attendance" value="Attended" type="submit">Участвовал</button>
+                        <button class="button button-small button-outline" name="attendance" value="NoShow" type="submit">Не пришёл</button>
+                    </form>
+                }
+            </details>
+        }
+    </section>
+</div>
+<partial name="_Discussion" model="Model.Discussion" />

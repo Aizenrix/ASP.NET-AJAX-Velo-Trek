@@ -1,0 +1,10 @@
+@model CycleRoute
+<article class="card route-card">
+    <div class="card-meta">
+        <span class="pill">@DisplayText.DifficultyName(Model.Difficulty)</span>
+        <span>@DisplayText.SurfaceName(Model.SurfaceType)</span>
+    </div>
+    <h3><a asp-page="/Routes/Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+    <div class="route-line"><span>@Model.StartPoint</span><span>@Model.EndPoint</span></div>
+    <div class="card-bottom"><strong>@Model.DistanceKm.ToString("0.##") км</strong><a asp-page="/Routes/Details" asp-route-id="@Model.Id" aria-label="Открыть маршрут @Model.Title">Подробнее ↗</a></div>
+</article>

@@ -1,0 +1,15 @@
+@page
+@model VeloTracker.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="account-page">
+    <div class="page-heading"><h1>Вход</h1><p>Нет аккаунта? <a asp-page="./Register">Зарегистрируйтесь</a>.</p></div>
+    <form method="post" class="panel form-panel">
+        <div asp-validation-summary="All"></div>
+        <input type="hidden" asp-for="ReturnUrl">
+        <div class="field"><label asp-for="Input.Email">Электронная почта</label><input asp-for="Input.Email" type="email" autocomplete="username" required></div>
+        <div class="field"><label asp-for="Input.Password">Пароль</label><input asp-for="Input.Password" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="button">Войти</button>
+    </form>
+</div>

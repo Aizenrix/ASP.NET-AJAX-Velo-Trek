@@ -1,0 +1,15 @@
+@page
+@model VeloTracker.Pages.Rides.MyParticipationsModel
+@{
+    ViewData["Title"] = "Мои записи";
+}
+<div class="page-heading split"><h1>Мои записи</h1><a class="button" asp-page="./Index">Найти поездку</a></div>
+@if (Model.Items.Count == 0) { <p class="empty">Вы пока не записаны ни на одну поездку.</p> }
+<ul class="panel listing">
+    @foreach (var item in Model.Items)
+    {
+        <li><div><a asp-page="./Details" asp-route-id="@item.RideId"><strong>@item.Ride.Title</strong></a>
+            <p class="muted">@DisplayText.Date(item.Ride.StartAt)</p></div>
+            <span class="pill">@(item.Ride.Status == RideStatus.Cancelled ? DisplayText.RideStatusName(item.Ride.Status) : DisplayText.ParticipationName(item.Status))</span></li>
+    }
+</ul>

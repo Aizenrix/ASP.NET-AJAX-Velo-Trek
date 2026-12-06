@@ -1,0 +1,31 @@
+@page
+@model VeloTracker.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Пользователи";
+}
+<div class="page-heading"><h1>Пользователи</h1></div>
+<partial name="_AdminNav" />
+<form method="get" class="panel filter">
+    <div class="field"><label asp-for="Search">Имя или почта</label><input asp-for="Search" type="search" maxlength="254"></div>
+    <button class="button" type="submit">Найти</button>
+    <a class="subtle-link" asp-page="./Users">Сбросить</a>
+</form>
+@if (Model.Accounts.Count == 0) { <p class="empty">Пользователи не найдены.</p> }
+<ul class="panel listing">
+    @foreach (var user in Model.Accounts)
+    {
+        <li><div><strong>@user.FullName</strong><p class="muted">@user.Email</p></div>
+            @if (Model.Admins.Contains(user.Id))
+            {
+                <span class="pill">Администратор</span>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Block" asp-route-id="@user.Id" asp-route-Search="@Model.Search">
+                    <input type="hidden" name="blocked" value="@(!user.IsBlocked ? "true" : "false")">
+                    <button class="button button-small @(user.IsBlocked ? "button-outline" : "button-danger")" type="submit">@(user.IsBlocked ? "Разблокировать" : "Заблокировать")</button>
+                </form>
+            }
+        </li>
+    }
+</ul>

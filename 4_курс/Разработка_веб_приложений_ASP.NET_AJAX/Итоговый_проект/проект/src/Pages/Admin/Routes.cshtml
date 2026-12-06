@@ -1,0 +1,22 @@
+@page
+@model VeloTracker.Pages.Admin.RoutesModel
+@{
+    ViewData["Title"] = "Модерация маршрутов";
+}
+<div class="page-heading"><h1>Модерация маршрутов</h1></div>
+<partial name="_AdminNav" />
+@if (Model.Items.Count == 0) { <p class="empty">Маршрутов пока нет.</p> }
+<ul class="panel listing">
+    @foreach (var item in Model.Items)
+    {
+        <li><div><a asp-page="/Routes/Details" asp-route-id="@item.Id"><strong>@item.Title</strong></a>
+                <p class="muted">@item.Author.FullName · @(item.IsModerated ? "Скрыт" : item.IsPublished ? "Опубликован" : "Черновик")</p>
+            </div>
+            <form method="post" asp-page-handler="Moderate" asp-route-id="@item.Id"
+                  data-confirm="@(item.IsModerated ? null : "Скрыть маршрут и отменить активные поездки по нему?")">
+                <input type="hidden" name="hide" value="@(!item.IsModerated ? "true" : "false")">
+                <button class="button button-small button-outline" type="submit">@(item.IsModerated ? "Снять ограничение" : "Скрыть")</button>
+            </form>
+        </li>
+    }
+</ul>

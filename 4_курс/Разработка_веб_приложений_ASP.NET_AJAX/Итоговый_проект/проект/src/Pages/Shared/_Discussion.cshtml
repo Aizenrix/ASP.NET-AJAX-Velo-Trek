@@ -1,0 +1,49 @@
+@model VeloTracker.Pages.Shared.DiscussionView
+@{
+    var comments = Model.Comments.Take(Queries.CommentPageSize).ToList();
+}
+<section class="panel discussion" id="discussion" data-route-id="@Model.RouteId" data-ride-id="@Model.RideId" aria-labelledby="discussion-heading">
+    <h2 id="discussion-heading">Обсуждение</h2>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form id="comment-form" class="comment-form">
+            <div class="field">
+                <label for="comment-text">Комментарий</label>
+                <textarea id="comment-text" name="text" maxlength="1500" rows="3" required></textarea>
+            </div>
+            @if (Model.RideId is null)
+            {
+                <div class="field compact">
+                    <label for="rating">Оценка маршрута</label>
+                    <select id="rating" name="rating">
+                        <option value="">Без оценки</option>
+                        @for (var value = 5; value >= 1; value--) { <option value="@value">@value из 5</option> }
+                    </select>
+                </div>
+            }
+            <button type="submit" class="button button-small">Отправить</button>
+        </form>
+    }
+    else
+    {
+        <p><a asp-page="/Account/Login" asp-route-returnUrl="@ViewContext.HttpContext.Request.Path">Войдите</a>, чтобы оставить комментарий.</p>
+    }
+    <p id="no-comments" class="muted" hidden="@(comments.Count > 0)">Комментариев пока нет.</p>
+    <ul class="comments" id="comment-list">
+        @foreach (var comment in comments)
+        {
+            <li data-comment-id="@comment.Id">
+                <div class="comment-head"><strong>@comment.Author.FullName</strong><time datetime="@comment.CreatedAt.ToString("O")">@DisplayText.Date(comment.CreatedAt)</time>
+                    @if (comment.Rating is { } rating) { <span class="pill">★ @rating/5</span> }
+                </div>
+                <p class="preserve-lines">@comment.Text</p>
+                @if (User.UserId() == comment.Author.Id || User.IsAdmin())
+                {
+                    <button class="text-button danger" type="button" data-delete-comment="@comment.Id">Удалить</button>
+                }
+            </li>
+        }
+    </ul>
+    <button class="button button-small button-outline" id="more-comments" type="button"
+            data-before-id="@comments.LastOrDefault()?.Id" hidden="@(Model.Comments.Count <= Queries.CommentPageSize)">Ещё комментарии</button>
+</section>

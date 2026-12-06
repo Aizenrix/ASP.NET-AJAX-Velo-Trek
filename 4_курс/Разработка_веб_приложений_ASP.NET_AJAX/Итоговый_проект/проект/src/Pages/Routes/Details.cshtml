@@ -1,0 +1,56 @@
+@page "{id:int}"
+@model VeloTracker.Pages.Routes.DetailsModel
+@{
+    var route = Model.RouteItem;
+    ViewData["Title"] = route.Title;
+}
+<a class="back-link" asp-page="./Index">← Маршруты</a>
+<div class="page-heading split">
+    <div><h1>@route.Title</h1><p>Автор · @route.Author.FullName</p></div>
+    @if (Model.CanEdit)
+    {
+        <div class="actions">
+            <a class="button button-outline" asp-page="./Edit" asp-route-id="@route.Id">Редактировать</a>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@route.Id" data-confirm="Удалить маршрут? Его активные поездки будут отменены.">
+                <button class="button button-danger" type="submit">Удалить</button>
+            </form>
+        </div>
+    }
+</div>
+@if (route.IsModerated || !route.IsPublished)
+{
+    <p class="feedback">@(route.IsModerated ? "Маршрут скрыт модератором." : "Маршрут сохранён как черновик.")</p>
+}
+<div class="detail-grid">
+    <section class="panel prose">
+        <h2>О маршруте</h2>
+        <p class="preserve-lines">@route.Description</p>
+        <div class="route-line"><span>@route.StartPoint</span><span>@route.EndPoint</span></div>
+        @if (route.TrackUrl is not null) { <p><a href="@route.TrackUrl" rel="noopener noreferrer" target="_blank">Открыть трек ↗</a></p> }
+    </section>
+    <aside class="panel">
+        <dl class="facts">
+            <div><dt>Расстояние</dt><dd>@route.DistanceKm.ToString("0.##") км</dd></div>
+            <div><dt>Сложность</dt><dd>@DisplayText.DifficultyName(route.Difficulty)</dd></div>
+            <div><dt>Покрытие</dt><dd>@DisplayText.SurfaceName(route.SurfaceType)</dd></div>
+        </dl>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <button type="button" class="button button-outline" id="like-button" data-route-id="@route.Id" aria-pressed="@Model.Liked.ToString().ToLowerInvariant()">
+                <span data-like-label>@(Model.Liked ? "♥" : "♡")</span> Нравится <span data-like-count>@Model.LikesCount</span>
+            </button>
+        }
+        else { <p class="muted">♡ @Model.LikesCount</p> }
+    </aside>
+</div>
+@if (route.IsPublished && !route.IsModerated)
+{
+    <section class="home-section">
+        <div class="section-heading"><h2>Поездки по маршруту</h2><a asp-page="/Rides/Create" asp-route-routeId="@route.Id">Запланировать ↗</a></div>
+        @if (Model.Rides.Count == 0) { <p class="empty">Запланированных поездок пока нет.</p> }
+        <div class="cards">
+            @foreach (var ride in Model.Rides) { <partial name="_RideCard" model="ride" /> }
+        </div>
+    </section>
+}
+<partial name="_Discussion" model="Model.Discussion" />

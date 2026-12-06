@@ -1,0 +1,20 @@
+@page
+@model VeloTracker.Pages.Rides.IndexModel
+@{
+    ViewData["Title"] = "Поездки";
+}
+<div class="page-heading split"><div><h1>Поездки</h1><p>Выберите компанию, время и место встречи.</p></div><a class="button" asp-page="./Create">Запланировать поездку</a></div>
+<form method="get" class="panel filter">
+    <div asp-validation-summary="All"></div>
+    <div class="field"><label asp-for="Status">Статус</label>
+        <select asp-for="Status">
+            <option value="">Ближайшие</option>
+            @foreach (var value in Enum.GetValues<RideStatus>()) { <option value="@value">@DisplayText.RideStatusName(value)</option> }
+        </select>
+    </div>
+    <button class="button" type="submit">Показать</button>
+</form>
+@if (Model.Rides.Count == 0) { <p class="empty">Поездок пока нет.</p> }
+<div class="cards">
+    @foreach (var ride in Model.Rides) { <partial name="_RideCard" model="ride" /> }
+</div>

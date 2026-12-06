@@ -1,0 +1,32 @@
+@model VeloTracker.Pages.Rides.RideFormModel
+<div class="field">
+    <label asp-for="Input.RouteId"></label>
+    @if (Model.Editing)
+    {
+        <input type="hidden" asp-for="Input.RouteId">
+        <p>@Model.AvailableRoutes.SingleOrDefault()?.Title</p>
+    }
+    else
+    {
+        <select asp-for="Input.RouteId" required>
+            <option value="">Выберите маршрут</option>
+            @foreach (var route in Model.AvailableRoutes) { <option value="@route.Id">@route.Title</option> }
+        </select>
+    }
+    <span asp-validation-for="Input.RouteId"></span>
+</div>
+<div class="field"><label asp-for="Input.Title"></label><input asp-for="Input.Title" maxlength="150" required><span asp-validation-for="Input.Title"></span></div>
+<div class="field"><label asp-for="Input.Description"></label><textarea asp-for="Input.Description" maxlength="4000" rows="5" required></textarea><span asp-validation-for="Input.Description"></span></div>
+<div class="field"><label asp-for="Input.MeetingPoint"></label><input asp-for="Input.MeetingPoint" maxlength="180" required><span asp-validation-for="Input.MeetingPoint"></span></div>
+<div class="field-grid">
+    <div class="field"><label asp-for="Input.StartAt"></label><input asp-for="Input.StartAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required><span asp-validation-for="Input.StartAt"></span></div>
+    <div class="field"><label asp-for="Input.MaxParticipants"></label><input asp-for="Input.MaxParticipants" type="number" min="2" max="100" required><span asp-validation-for="Input.MaxParticipants"></span></div>
+</div>
+@if (Model.Editing)
+{
+    <div class="field"><label asp-for="Input.Status"></label>
+        <select asp-for="Input.Status">
+            @foreach (var value in Model.StatusOptions) { <option value="@value">@DisplayText.RideStatusName(value)</option> }
+        </select><span asp-validation-for="Input.Status"></span>
+    </div>
+}

@@ -1,0 +1,17 @@
+@page
+@model VeloTracker.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+<div class="page-heading"><h1>Мой профиль</h1><p>@Model.Email · @string.Join(", ", Model.Roles)</p></div>
+<form method="post" class="panel form-panel">
+    <div asp-validation-summary="All"></div>
+    <div class="field"><label asp-for="Input.FullName"></label><input asp-for="Input.FullName" maxlength="100" required></div>
+    <div class="field"><label asp-for="Input.City"></label><input asp-for="Input.City" maxlength="100"></div>
+    <div class="field"><label asp-for="Input.AvatarUrl"></label><input asp-for="Input.AvatarUrl" type="url" maxlength="2048"></div>
+    @if (Model.Input.AvatarUrl is { } avatar && new WebUrlAttribute().IsValid(avatar))
+    {
+        <a href="@avatar" target="_blank" rel="noopener noreferrer">Открыть аватар ↗</a>
+    }
+    <button type="submit" class="button">Сохранить</button>
+</form>

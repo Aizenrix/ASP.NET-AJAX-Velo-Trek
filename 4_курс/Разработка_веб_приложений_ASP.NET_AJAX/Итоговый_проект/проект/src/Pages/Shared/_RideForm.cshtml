@@ -1,0 +1,19 @@
+@model VeloTracker.Pages.Rides.RideFormModel
+<a class="back-link" asp-page="/Rides/MyRides">← Мои поездки</a>
+<div class="page-heading"><h1>@(Model.Editing ? "Управление поездкой" : "Новая поездка")</h1></div>
+@if (Model.Closed)
+{
+    <p class="empty">Завершённую или отменённую поездку нельзя изменить.</p>
+}
+else if (!Model.Editing && Model.AvailableRoutes.Count == 0)
+{
+    <p class="empty">Сначала <a asp-page="/Routes/Create">создайте и опубликуйте маршрут</a>.</p>
+}
+else
+{
+    <form method="post" class="panel form-panel">
+        <div asp-validation-summary="All"></div>
+        <partial name="_RideFields" model="Model" />
+        <button type="submit" class="button">@(Model.Editing ? "Сохранить" : "Запланировать")</button>
+    </form>
+}

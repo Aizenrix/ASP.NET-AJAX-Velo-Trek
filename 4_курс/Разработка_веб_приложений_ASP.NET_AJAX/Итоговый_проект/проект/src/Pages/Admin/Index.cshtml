@@ -1,0 +1,13 @@
+@page
+@model VeloTracker.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Администрирование";
+}
+<div class="page-heading"><h1>Администрирование</h1></div>
+<partial name="_AdminNav" />
+<div class="cards">
+    <article class="card stat"><span>Пользователи</span><strong>@Model.Users</strong><small>Заблокировано: @Model.Blocked</small></article>
+    <article class="card stat"><span>Маршруты</span><strong>@Model.Routes</strong></article>
+    <article class="card stat"><span>Поездки</span><strong>@Model.Rides</strong></article>
+    <article class="card stat"><span>Комментарии</span><strong>@Model.Comments</strong></article>
+</div>

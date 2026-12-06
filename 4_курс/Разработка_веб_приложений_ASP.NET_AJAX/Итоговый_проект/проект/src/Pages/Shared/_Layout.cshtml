@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>@ViewData["Title"] · ВелоТрекер</title>
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script defer src="/vendor/signalr.min.js" asp-append-version="true"></script>
+    }
+    <script defer src="/js/site.js" asp-append-version="true"></script>
+</head>
+<body data-user-id="@User.UserId()" data-admin="@User.IsAdmin().ToString().ToLowerInvariant()">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="site-header">
+        <div class="shell header-row">
+            <a class="brand" asp-page="/Index"><span class="brand-mark" aria-hidden="true">↗</span> ВелоТрекер</a>
+            <nav class="primary-nav" aria-label="Основное меню">
+                <a asp-page="/Routes/Index">Маршруты</a>
+                <a asp-page="/Rides/Index">Поездки</a>
+                <a asp-page="/About">О проекте</a>
+            </nav>
+            <div class="account-nav">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="notice-link" asp-page="/Notifications">Уведомления <span class="pill" data-notice-indicator hidden>новые</span></a>
+                    <details class="account-menu">
+                        <summary>Мой кабинет</summary>
+                        <div class="account-panel">
+                            <a asp-page="/Account/Profile">Профиль</a>
+                            <a asp-page="/Routes/MyRoutes">Мои маршруты</a>
+                            <a asp-page="/Rides/MyRides">Мои поездки</a>
+                            <a asp-page="/Rides/MyParticipations">Мои записи</a>
+                            @if (User.IsAdmin())
+                            {
+                                <a asp-page="/Admin/Index">Администрирование</a>
+                            }
+                            <form method="post" asp-page="/Account/Logout">
+                                <button class="text-button" type="submit">Выйти</button>
+                            </form>
+                        </div>
+                    </details>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login">Войти</a>
+                    <a class="button button-small" asp-page="/Account/Register">Регистрация</a>
+                }
+            </div>
+        </div>
+    </header>
+    <main id="main" class="shell site-main">
+        @if (TempData["Message"] is string message)
+        {
+            <p class="feedback" role="status">@message</p>
+        }
+        @RenderBody()
+    </main>
+    <div hidden id="csrf">@Html.AntiForgeryToken()</div>
+    <aside class="toasts" aria-label="Сообщения" id="toasts" aria-live="polite"></aside>
+    <p class="connection-banner" id="connection-banner" role="status" hidden></p>
+    <footer class="site-footer">
+        <div class="shell footer-row">
+            <a class="brand" asp-page="/Index"><span class="brand-mark" aria-hidden="true">↗</span> ВелоТрекер</a>
+            <a href="/swagger">Документация API</a>
+        </div>
+    </footer>
+</body>
+</html>

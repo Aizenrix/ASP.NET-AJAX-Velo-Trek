@@ -1,0 +1,10 @@
+@page
+@model VeloTracker.Pages.Rides.MyRidesModel
+@{
+    ViewData["Title"] = "Мои поездки";
+}
+<div class="page-heading split"><h1>Мои поездки</h1><a class="button" asp-page="./Create">Запланировать поездку</a></div>
+@if (Model.Rides.Count == 0) { <p class="empty">Здесь появятся поездки, которые вы организуете.</p> }
+<div class="cards">
+    @foreach (var ride in Model.Rides) { <partial name="_RideCard" model="ride" /> }
+</div>

@@ -1,0 +1,7 @@
+@page
+@{
+    ViewData["Title"] = "Доступ закрыт";
+    ViewContext.HttpContext.Response.StatusCode = 403;
+}
+<div class="page-heading"><h1>Доступ закрыт</h1><p>У вашего аккаунта нет прав открыть эту страницу.</p></div>
+<a class="button" asp-page="/Index">На главную</a>

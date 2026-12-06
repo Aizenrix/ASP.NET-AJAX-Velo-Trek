@@ -1,0 +1,41 @@
+@page
+@model VeloTracker.Pages.Routes.IndexModel
+@{
+    ViewData["Title"] = "Маршруты";
+}
+<div class="page-heading split">
+    <div><h1>Маршруты</h1><p>От короткой прогулки до длинного выезда.</p></div>
+    <a class="button" asp-page="./Create">Создать маршрут</a>
+</div>
+<form method="get" class="panel filter">
+    <div asp-validation-summary="All"></div>
+    <div class="field">
+        <label asp-for="Filter.Difficulty">Сложность</label>
+        <select asp-for="Filter.Difficulty">
+            <option value="">Любая</option>
+            @foreach (var value in Enum.GetValues<Difficulty>()) { <option value="@value">@DisplayText.DifficultyName(value)</option> }
+        </select>
+    </div>
+    <div class="field"><label asp-for="Filter.MinKm">От, км</label><input asp-for="Filter.MinKm" type="number" step="0.01" min="0"></div>
+    <div class="field"><label asp-for="Filter.MaxKm">До, км</label><input asp-for="Filter.MaxKm" type="number" step="0.01" min="0"></div>
+    <button class="button" type="submit">Найти</button>
+    <a class="subtle-link" asp-page="./Index">Сбросить</a>
+</form>
+@if (Model.Routes.Count == 0) { <p class="empty">По этим параметрам маршрутов нет.</p> }
+<div class="cards">
+    @foreach (var route in Model.Routes) { <partial name="_RouteCard" model="route" /> }
+</div>
+@if (Model.Filter.Page > 1 || Model.HasNext)
+{
+    <nav class="pagination" aria-label="Страницы каталога">
+        @if (Model.Filter.Page > 1)
+        {
+            <a asp-route-Filter.Page="@(Model.Filter.Page - 1)" asp-route-Filter.Difficulty="@Model.Filter.Difficulty" asp-route-Filter.MinKm="@Model.Filter.MinKm" asp-route-Filter.MaxKm="@Model.Filter.MaxKm">← Предыдущая</a>
+        }
+        <span>Страница @Model.Filter.Page</span>
+        @if (Model.HasNext)
+        {
+            <a asp-route-Filter.Page="@(Model.Filter.Page + 1)" asp-route-Filter.Difficulty="@Model.Filter.Difficulty" asp-route-Filter.MinKm="@Model.Filter.MinKm" asp-route-Filter.MaxKm="@Model.Filter.MaxKm">Следующая →</a>
+        }
+    </nav>
+}

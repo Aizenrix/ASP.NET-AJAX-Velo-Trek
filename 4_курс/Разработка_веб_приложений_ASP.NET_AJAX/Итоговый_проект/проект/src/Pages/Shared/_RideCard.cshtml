@@ -1,0 +1,8 @@
+@model Ride
+<article class="card ride-card">
+    <div class="card-meta"><span class="pill">@DisplayText.RideStatusName(Model.Status)</span></div>
+    <h3><a asp-page="/Rides/Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+    <p class="ride-date">@DisplayText.Date(Model.StartAt)</p>
+    <p class="muted">@Model.MeetingPoint</p>
+    <div class="card-bottom"><span>Свободных мест: <strong>@Queries.Spots(Model)</strong></span><a asp-page="/Rides/Details" asp-route-id="@Model.Id" aria-label="Открыть поездку @Model.Title">Подробнее ↗</a></div>
+</article>

@@ -1,0 +1,23 @@
+@page
+@model VeloTracker.Pages.Admin.CommentsModel
+@{
+    ViewData["Title"] = "Модерация комментариев";
+}
+<div class="page-heading"><h1>Модерация комментариев</h1></div>
+<partial name="_AdminNav" />
+@if (Model.Items.Count == 0) { <p class="empty">Комментариев пока нет.</p> }
+<ul class="panel listing">
+    @foreach (var item in Model.Items)
+    {
+        <li><div>
+                <strong>@item.Author.FullName</strong>
+                @if (item.RideId is { } rideId) { <a asp-page="/Rides/Details" asp-route-id="@rideId"> · Поездка ↗</a> }
+                else { <a asp-page="/Routes/Details" asp-route-id="@item.RouteId"> · @item.Route.Title</a> }
+                <p class="preserve-lines">@item.Text</p>
+            </div>
+            <form method="post" asp-page-handler="Remove" asp-route-id="@item.Id" data-confirm="Удалить комментарий?">
+                <button class="button button-small button-danger" type="submit">Удалить</button>
+            </form>
+        </li>
+    }
+</ul>

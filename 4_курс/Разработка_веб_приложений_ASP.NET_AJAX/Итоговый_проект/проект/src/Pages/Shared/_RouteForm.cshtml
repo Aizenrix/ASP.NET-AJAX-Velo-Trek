@@ -1,0 +1,8 @@
+@model VeloTracker.Pages.Routes.FormModel
+<a class="back-link" asp-page="/Routes/MyRoutes">← Мои маршруты</a>
+<div class="page-heading"><h1>@(Model.Editing ? "Редактирование маршрута" : "Новый маршрут")</h1></div>
+<form method="post" class="panel form-panel">
+    <div asp-validation-summary="All"></div>
+    <partial name="_RouteFields" for="Input" />
+    <button type="submit" class="button">@(Model.Editing ? "Сохранить" : "Создать маршрут")</button>
+</form>

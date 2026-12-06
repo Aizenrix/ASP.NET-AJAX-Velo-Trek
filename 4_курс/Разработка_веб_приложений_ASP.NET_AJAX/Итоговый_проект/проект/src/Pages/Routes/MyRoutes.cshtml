@@ -1,0 +1,15 @@
+@page
+@model VeloTracker.Pages.Routes.MyRoutesModel
+@{
+    ViewData["Title"] = "Мои маршруты";
+}
+<div class="page-heading split"><h1>Мои маршруты</h1><a class="button" asp-page="./Create">Создать маршрут</a></div>
+@if (Model.Routes.Count == 0) { <p class="empty">Здесь появятся маршруты, которые вы создадите.</p> }
+<ul class="panel listing">
+    @foreach (var route in Model.Routes)
+    {
+        <li><div><a asp-page="./Details" asp-route-id="@route.Id"><strong>@route.Title</strong></a>
+            <p class="muted">@route.DistanceKm.ToString("0.##") км · @(route.IsModerated ? "Скрыт модератором" : route.IsPublished ? "Опубликован" : "Черновик")</p></div>
+            <a asp-page="./Edit" asp-route-id="@route.Id">Редактировать ↗</a></li>
+    }
+</ul>

@@ -1,0 +1,29 @@
+@page
+@model VeloTracker.Pages.IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+<section class="hero">
+    <div class="hero-inner">
+        <h1>На велосипеде<br>по новым маршрутам</h1>
+        <p>Выберите, куда поехать, и присоединяйтесь к группе. Или спланируйте свой выезд и позовите других.</p>
+        <div class="actions">
+            <a class="button button-light" asp-page="/Rides/Index">Найти поездку <span aria-hidden="true">↗</span></a>
+            <a class="button button-hero-outline" asp-page="/Routes/Index">Смотреть маршруты</a>
+        </div>
+    </div>
+</section>
+<section class="home-section">
+    <div class="section-heading"><h2>Ближайшие поездки</h2><a asp-page="/Rides/Index">Все поездки ↗</a></div>
+    @if (Model.Rides.Count == 0) { <p class="empty">Ближайших поездок пока нет.</p> }
+    <div class="cards">
+        @foreach (var ride in Model.Rides) { <partial name="_RideCard" model="ride" /> }
+    </div>
+</section>
+<section class="home-section">
+    <div class="section-heading"><h2>Популярные маршруты</h2><a asp-page="/Routes/Index">Все маршруты ↗</a></div>
+    @if (Model.Routes.Count == 0) { <p class="empty">Опубликованных маршрутов пока нет.</p> }
+    <div class="cards">
+        @foreach (var route in Model.Routes) { <partial name="_RouteCard" model="route" /> }
+    </div>
+</section>

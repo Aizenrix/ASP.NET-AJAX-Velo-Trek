@@ -1,0 +1,45 @@
+@model DashboardAdmin.Models.DashboardCard
+
+@functions {
+    string GetTrendLabel(Trend t) => t switch
+    {
+        Trend.Up => "Рост",
+        Trend.Down => "Снижение",
+        Trend.Stable => "Стабильно",
+        _ => t.ToString()
+    };
+
+    // Доп. задание (лёгкий): класс/уровень значения
+    string GetValueClass(decimal value)
+    {
+        if (value < 0) return "Отрицательное";
+        if (value > 0 && value < 1000) return "Низкое";
+        if (value >= 1000 && value <= 10000) return "Среднее";
+        if (value > 10000) return "Высокое";
+        return "Нулевое";
+    }
+
+    string GetTrendSymbol(Trend t) => t switch
+    {
+        Trend.Up => "↑",
+        Trend.Down => "↓",
+        _ => "→"
+    };
+}
+
+<div class="dash-card @(Model.Value < 0 ? "dash-card--negative" : "")">
+    <h3 class="dash-card__title">@Model.Title</h3>
+    <p class="dash-card__value">
+        @Model.Value @Model.Unit
+        <span class="dash-card__level">@GetValueClass(Model.Value)</span>
+    </p>
+    <p class="dash-card__trend">
+        <span class="trend-symbol">@GetTrendSymbol(Model.Trend)</span>
+        @GetTrendLabel(Model.Trend)
+    </p>
+    @if (Model.Value < 0)
+    {
+        <span class="badge-negative">Отрицательное значение</span>
+    }
+    <p class="dash-card__desc">@Model.Description</p>
+</div>

@@ -1,0 +1,19 @@
+@{
+    Layout = "_Layout";
+    if (IsSectionDefined("Actions"))
+    {
+        IgnoreSection("Actions");
+    }
+}
+
+<div class="print-layout container py-4">
+    @RenderBody()
+</div>
+
+@section PageHeader {
+    @RenderSection("PageHeader", required: false)
+}
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

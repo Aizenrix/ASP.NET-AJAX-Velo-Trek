@@ -1,0 +1,123 @@
+@model IEnumerable<DashboardAdmin.Models.DashboardCard>
+<!-- Админ-дашборд v1.0 -->
+@{
+    // Для обычного режима явно используем _AppLayout; Print выбирается в _ViewStart / по Mode
+    Layout = ViewData["Mode"] as string == "Print" ? "_PrintLayout" : "_AppLayout";
+    ViewData["Title"] = "Дашборд";
+
+    var totalValue = Model.Sum(c => c.Value);
+    var cardCount = Model.Count();
+    int i = 0;
+}
+
+@functions {
+    string GetTrendLabel(Trend t) => t switch
+    {
+        Trend.Up => "Рост",
+        Trend.Down => "Снижение",
+        Trend.Stable => "Стабильно",
+        _ => t.ToString()
+    };
+
+    string GetTrendSymbol(Trend t) => t switch
+    {
+        Trend.Up => "↑",
+        Trend.Down => "↓",
+        _ => "→"
+    };
+
+    decimal GetAverage(IEnumerable<DashboardCard> cards) =>
+        cards.Any() ? cards.Average(c => c.Value) : 0m;
+}
+
+@* Шаблонный делегат рендерит разметку inline в той же области видимости (@functions, локальные переменные).
+   Partial — отдельный файл с собственной моделью; лучше для переиспользования между страницами.
+   Делегат удобен для локальной логики на одной странице без отдельного файла. *@
+@{
+    Func<DashboardCard, Microsoft.AspNetCore.Html.IHtmlContent> renderCard =
+        @<div class="dash-card @(item.Value < 0 ? "dash-card--negative" : "")">
+            <h3 class="dash-card__title">@item.Title</h3>
+            <p class="dash-card__value">@item.Value @item.Unit</p>
+            <p class="dash-card__trend">
+                <span class="trend-symbol">@GetTrendSymbol(item.Trend)</span>
+                @GetTrendLabel(item.Trend)
+            </p>
+            @if (item.Value < 0)
+            {
+                <span class="badge-negative">Отрицательное значение</span>
+            }
+            <p class="dash-card__desc">@item.Description</p>
+            <span class="dash-card__via">через шаблонный делегат</span>
+        </div>;
+
+    Func<IEnumerable<DashboardCard>, Microsoft.AspNetCore.Html.IHtmlContent> renderSummary =
+        @<div class="dashboard-delegate-summary">
+            <h3>Сводка (шаблонный делегат)</h3>
+            <p>Количество: @item.Count()</p>
+            <p>Сумма: @item.Sum(c => c.Value)</p>
+            <p>Среднее: @GetAverage(item)</p>
+        </div>;
+}
+
+@section PageHeader {
+    <div class="container-fluid px-4 py-3">
+        <h1 class="page-title">Дашборд</h1>
+        @* Данные за период из контроллера *@
+        <p class="page-subtitle">
+            @cardCount показателей, сумма: @totalValue @ViewBag.Currency
+            · период: @ViewData["ReportPeriod"]
+        </p>
+    </div>
+}
+
+@section Actions {
+    <a class="btn btn-outline-primary btn-sm" asp-controller="Dashboard" asp-action="Print">Печать</a>
+}
+
+<div class="dashboard">
+    <div class="dashboard-grid">
+        @foreach (var card in Model)
+        {
+            if (i > 0 && i % 3 == 0)
+            {
+                <div class="dashboard-grid__break"></div>
+            }
+
+            @* Первые 2 — напрямую в цикле; следующие 2 — через partial; остальные — через делегат *@
+            if (i < 2)
+            {
+                <div class="dash-card @(card.Value < 0 ? "dash-card--negative" : "")">
+                    <h3 class="dash-card__title">@card.Title</h3>
+                    <p class="dash-card__value">@card.Value @card.Unit</p>
+                    <p class="dash-card__trend">
+                        <span class="trend-symbol">@GetTrendSymbol(card.Trend)</span>
+                        @GetTrendLabel(card.Trend)
+                    </p>
+                    @if (card.Value < 0)
+                    {
+                        <span class="badge-negative">Отрицательное значение</span>
+                    }
+                    <p class="dash-card__desc">@card.Description</p>
+                    <span class="dash-card__via">напрямую в цикле</span>
+                </div>
+            }
+            else if (i < 4)
+            {
+                @await Html.PartialAsync("_DashboardCard", card)
+            }
+            else
+            {
+                @renderCard(card)
+            }
+
+            i++;
+        }
+    </div>
+
+    <div class="dashboard-footer-stats">
+        <p>Всего карточек: @cardCount</p>
+        <p>Сумма значений: @totalValue</p>
+    </div>
+
+    @renderSummary(Model)
+</div>

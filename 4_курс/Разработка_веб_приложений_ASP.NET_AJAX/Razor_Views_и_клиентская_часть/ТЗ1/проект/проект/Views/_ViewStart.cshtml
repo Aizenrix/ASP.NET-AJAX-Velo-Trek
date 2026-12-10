@@ -1,0 +1,11 @@
+﻿@{
+    // Выбор layout: Print — упрощённый, иначе — приложение с боковой панелью
+    if (ViewData["Mode"] as string == "Print")
+    {
+        Layout = "_PrintLayout";
+    }
+    else
+    {
+        Layout = "_AppLayout";
+    }
+}

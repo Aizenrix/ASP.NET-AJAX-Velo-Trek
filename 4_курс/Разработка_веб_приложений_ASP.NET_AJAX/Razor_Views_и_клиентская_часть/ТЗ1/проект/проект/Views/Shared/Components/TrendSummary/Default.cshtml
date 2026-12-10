@@ -1,0 +1,23 @@
+@model IEnumerable<DashboardAdmin.Models.DashboardViewModel>
+
+<div class="trend-summary">
+    <h2 class="trend-summary__title">Сводка по трендам</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <p class="trend-summary__empty">Нет данных</p>
+    }
+    else
+    {
+        <ul class="trend-summary__list">
+            @foreach (var item in Model)
+            {
+                <li class="trend-summary__item trend-summary__item--@item.Trend.ToString().ToLower()">
+                    <strong>@item.TrendName</strong>
+                    <span>Карточек: @item.Count</span>
+                    <span>Сумма: @item.Sum</span>
+                </li>
+            }
+        </ul>
+    }
+</div>

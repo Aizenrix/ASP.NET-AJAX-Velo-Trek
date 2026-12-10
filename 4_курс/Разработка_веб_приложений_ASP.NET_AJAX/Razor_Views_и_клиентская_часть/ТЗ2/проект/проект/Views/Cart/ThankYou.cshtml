@@ -1,0 +1,30 @@
+@model List<CartItem>
+@{
+    ViewData["Title"] = "Спасибо за заказ";
+    var total = Model.Sum(i => i.Price * i.Quantity);
+}
+
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    Спасибо за заказ! Мы уже готовим ваши товары.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+</div>
+
+<h1 class="page-title">Заказ оформлен</h1>
+
+<ul class="list-group mb-3" style="max-width: 480px; margin: 0 auto;">
+    @foreach (var item in Model)
+    {
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@item.Name × @item.Quantity</span>
+            <span>@((item.Price * item.Quantity).ToString("C"))</span>
+        </li>
+    }
+    <li class="list-group-item d-flex justify-content-between">
+        <strong>Итого</strong>
+        <strong>@total.ToString("C")</strong>
+    </li>
+</ul>
+
+<p class="text-center">
+    <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Вернуться в каталог</a>
+</p>

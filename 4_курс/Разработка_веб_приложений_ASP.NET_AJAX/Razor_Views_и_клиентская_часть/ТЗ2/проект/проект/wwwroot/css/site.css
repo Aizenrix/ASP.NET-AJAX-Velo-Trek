@@ -1,0 +1,105 @@
+/* Базовые настройки шаблона */
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  background: linear-gradient(180deg, #f7f9fc 0%, #eef2f7 100%);
+}
+
+/* Центрированный заголовок страницы */
+.page-title {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Усиление отступа у карточек на мобильных */
+@media (max-width: 767.98px) {
+  .product-card-col {
+    margin-bottom: 1.25rem;
+  }
+
+  .product-card-col .card {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Свой цвет для кнопки «Оформить заказ» */
+.btn-checkout {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #0d9488;
+  --bs-btn-border-color: #0d9488;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0f766e;
+  --bs-btn-hover-border-color: #0f766e;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #115e59;
+  --bs-btn-active-border-color: #115e59;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #0d9488;
+  --bs-btn-disabled-border-color: #0d9488;
+  display: inline-block;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  border-radius: 0.375rem;
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+}
+
+.btn-checkout:hover {
+  color: var(--bs-btn-hover-color);
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+}
+
+/* Состояния карточек (доп. задание) */
+.card-hit {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hit:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.card-big-discount {
+  box-shadow: 0 0 0 1px rgba(25, 135, 84, 0.25);
+}
+
+.product-img {
+  height: 180px;
+  object-fit: contain;
+  padding: 1rem;
+  background-color: #fff;
+}
+
+.price-table td {
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+.filter-tag.active,
+.filter-tag.btn-primary {
+  font-weight: 600;
+}

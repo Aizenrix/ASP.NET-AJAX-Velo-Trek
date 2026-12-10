@@ -1,0 +1,74 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<h1 class="page-title">Корзина</h1>
+
+@if (!string.IsNullOrEmpty(Model.AlertMessage))
+{
+    <div class="alert alert-@(Model.AlertType ?? "info") alert-dismissible fade show" role="alert">
+        @Model.AlertMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    </div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">Добавьте товары из <a asp-controller="Catalog" asp-action="Index">каталога</a>.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var item in Model.Items)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@item.Name × @item.Quantity</span>
+                <span class="fw-semibold">@((item.Price * item.Quantity).ToString("C"))</span>
+            </li>
+        }
+        <li class="list-group-item d-flex justify-content-between bg-light">
+            <strong>Итого</strong>
+            <strong>@Model.TotalAmount.ToString("C")</strong>
+        </li>
+    </ul>
+
+    <button type="button" class="btn btn-checkout" data-bs-toggle="modal" data-bs-target="#confirmOrderModal">
+        Оформить заказ
+    </button>
+
+    <div class="modal fade" id="confirmOrderModal" tabindex="-1" aria-labelledby="confirmOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="Confirm" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmOrderModalLabel">Подтверждение заказа</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            Вы уверены, что хотите оформить заказ на сумму
+                            <strong>@Model.TotalAmount.ToString("C")</strong>?
+                        </p>
+                        <ul class="list-group mb-3">
+                            @foreach (var item in Model.Items)
+                            {
+                                <li class="list-group-item">
+                                    @item.Name — @item.Price.ToString("C")
+                                    @if (item.Quantity > 1)
+                                    {
+                                        <span class="text-muted">(×@item.Quantity)</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Подтвердить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

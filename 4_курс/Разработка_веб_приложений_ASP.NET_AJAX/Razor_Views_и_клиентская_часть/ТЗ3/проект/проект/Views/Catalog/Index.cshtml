@@ -1,0 +1,71 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Каталог";
+    var selected = ViewBag.SelectedCategory as string;
+    var categories = ViewBag.Categories as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var hasMore = ViewBag.HasMore as bool? ?? false;
+    var currentPage = ViewBag.CurrentPage as int? ?? 1;
+}
+
+<h1 class="page-title">Каталог товаров</h1>
+
+<input type="text"
+       id="searchInput"
+       class="form-control mb-4"
+       placeholder="Поиск товаров..."
+       autocomplete="off" />
+
+<div class="filter-panel mb-4" id="tagFilters">
+    <span class="me-2 text-muted">Фильтр:</span>
+    <a asp-action="Index"
+       class="btn btn-sm @(string.IsNullOrEmpty(selected) ? "btn-primary" : "btn-outline-secondary") filter-tag me-1 mb-1"
+       data-filter="">
+        Все
+    </a>
+    @foreach (var cat in categories)
+    {
+        var isActive = string.Equals(selected, cat, StringComparison.OrdinalIgnoreCase);
+        <a asp-action="Index"
+           asp-route-category="@cat"
+           class="btn btn-sm @(isActive ? "btn-primary" : "btn-outline-secondary") filter-tag me-1 mb-1"
+           data-filter="@cat">
+            @cat
+        </a>
+    }
+</div>
+
+<div id="catalogGrid" class="row g-4"
+     data-category="@(selected ?? "")"
+     data-page="@currentPage"
+     data-has-more="@hasMore.ToString().ToLowerInvariant()">
+    <partial name="_ProductList" model="Model" />
+</div>
+
+<div id="sentinel" style="height: 20px;"></div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" id="emptyCatalogAlert">По выбранному фильтру товаров нет.</div>
+}
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalLabel">Товар</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    <script src="~/js/search.js" asp-append-version="true"></script>
+    <script src="~/js/product-modal.js" asp-append-version="true"></script>
+}

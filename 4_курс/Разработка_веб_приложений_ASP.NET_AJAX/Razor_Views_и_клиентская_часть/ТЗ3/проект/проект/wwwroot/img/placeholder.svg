@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#e9ecef"/>
+  <rect x="80" y="90" width="240" height="120" rx="12" fill="#adb5bd"/>
+  <text x="200" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" fill="#495057">">20@</text>
+</svg>
